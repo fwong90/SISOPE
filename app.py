@@ -1,176 +1,450 @@
 import streamlit as st
+st.title("Hello Streamlit-er 👋")
+st.markdown(
+    """ 
+    This is a playground for you to try Streamlit and have fun. 
+
+    **There's :rainbow[so much] you can build!**
+    
+    We prepared a few examples for you to get started. Just 
+    click on the buttons above and discover what you can do 
+    with Streamlit. 
+    """
+)
+###------------------------------------------------------- Create a button that sends balloons when clicked
+if st.button("Send balloons!"):
+    st.balloons()
+
+
+###-------------------------------------------------------create a button that changes the text when clicked
+st.header('st.button')
+
+if st.button('Texto de boton'):
+     st.write('Why hello there')
+else:
+     st.write('Goodbye')
+
+####------------------------
+import numpy as np
+import altair as alt
 import pandas as pd
-import datetime
+import streamlit as st
 
-# ==========================================
-# CONFIGURACIÓN DE LA PÁGINA & UX
-# ==========================================
-st.set_page_config(page_title="Sustento de Auditoría TI", page_icon="🛡️", layout="wide")
+st.header('st.write')
 
-st.markdown("""
-    <style>
-    .main-title { font-size:32px; font-weight:bold; color: #1E3A8A; margin-bottom:20px; }
-    .section-card { background-color: #F3F4F6; padding: 20px; border-radius: 10px; margin-bottom: 15px; }
-    .badge-normal { background-color: #3B82F6; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
-    .badge-estandar { background-color: #10B981; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
-    .badge-emergencia { background-color: #EF4444; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
-    </style>
-""", unsafe_allow_html=True)
+# Ejemplo 1
 
-# ==========================================
-# CONSTANTES Y CONFIGURACIONES
-# ==========================================
-DRIVE_ROOT_FOLDER_ID = "1jWjesEgc1N2AGrpv6Te5qwyWOklxWdzT"
-URL_CARPETA_RAIZ = f"https://drive.google.com/drive/folders/{DRIVE_ROOT_FOLDER_ID}"
+st.write('Hello, *World!* :sunglasses:')
 
-# Universo de los 11 documentos
-UNIVERSO_DOCUMENTOS = {
-    f"DOC-{str(i).zfill(2)}": {"nombre": f"Documento de Sustento {i}", "validacion": "imagen_fecha" if i in [4,5] else "texto_conforme" if i in [1,6,8] else "manual"}
-    for i in range(1, 12)
-}
+# Ejemplo 2
 
-# ==========================================
-# ESTADO DE LA SESIÓN (MOCK DB)
-# ==========================================
-if 'roles_db' not in st.session_state:
-    st.session_state.roles_db = {"analista@empresa.com": "Analista de TI", "jefe@empresa.com": "Jefe de TI"}
+st.write(1234)
 
-if 'tickets_db' not in st.session_state:
-    st.session_state.tickets_db = pd.DataFrame([
-        {"id": "SYS-101", "titulo": "Actualización Servidor", "tipo_ticket": "Incidente", "tipo_cambio": "Normal", "estado_auditoria": "Pendiente Carga"},
-        {"id": "SYS-102", "titulo": "Pase a Producción ERP", "tipo_ticket": "Solicitud", "tipo_cambio": "Estandar", "estado_auditoria": "Pendiente Carga"},
-        {"id": "SYS-103", "titulo": "Caída de Base de Datos", "tipo_ticket": "Incidente", "tipo_cambio": "Emergencia", "estado_auditoria": "Pendiente Carga"},
-    ])
+# Ejemplo 3
 
-if 'sustentos_enviados' not in st.session_state:
-    st.session_state.sustentos_enviados = {}
+df = pd.DataFrame({
+     'first column': [1, 2, 3, 4],
+     'second column': [10, 20, 30, 40]
+     })
+st.write(df)
 
-# ==========================================
-# LÓGICA DE NEGOCIO
-# ==========================================
-def obtener_documentos_requeridos(tipo_cambio):
-    """Retorna la lista de documentos según la nueva regla (Normal=11, Estandar=6, Emergencia=10)"""
-    tc = tipo_cambio.lower()
-    if tc == "normal":
-        return [f"DOC-{str(i).zfill(2)}" for i in range(1, 12)]
-    elif tc == "estandar":
-        return [f"DOC-{str(i).zfill(2)}" for i in range(1, 7)]
-    elif tc == "emergencia":
-        return [f"DOC-{str(i).zfill(2)}" for i in range(1, 11)]
-    return []
+# Ejemplo 4
 
-def simular_envio_correo(destinatario, asunto, cuerpo):
-    """Simulador de notificaciones SMTP / Gmail API"""
-    st.toast(f"📧 Correo enviado a {destinatario}: {asunto}", icon="✉️")
+st.write('Below is a DataFrame:', df, 'Above is a dataframe.')
 
-def procesar_archivo_complejo(file, tipo_validacion):
-    """
-    Placeholder para el futuro motor de extracción y OCR.
-    Aquí entrará la lógica de python-docx / pdf2image + Google Cloud Vision.
-    """
-    if not file: return None, None
-    nombre = file.name.lower()
-    
-    if tipo_validacion == "imagen_fecha":
-        # Simulamos que falló si el usuario "recortó" mal la imagen y la llamó "recorte"
-        if "recorte" in nombre:
-            return "Warning", "⚠️ Posible recorte: No se detecta fecha/hora del sistema en las imágenes del documento."
-        return "Éxito", "Fecha y hora del sistema detectada correctamente en las capturas del documento."
-    
-    elif tipo_validacion == "texto_conforme":
-        return "Éxito", "Palabra de conformidad validada."
-        
-    return "Manual", "Revisión manual."
 
-# ==========================================
-# INTERFAZ (UI)
-# ==========================================
-st.sidebar.title("Auditoría TI Portal")
-correo_usuario = st.sidebar.text_input("Ingreso con Google (Simulado)", value="analista@empresa.com")
-rol_usuario = st.session_state.roles_db.get(correo_usuario, "Invitado")
-st.sidebar.success(f"Rol: **{rol_usuario}**")
+# Ejemplo 5
 
-opciones = ["🏠 Dashboard"]
-if rol_usuario == "Analista de TI": opciones.append("📤 Cargar Sustentos")
-elif rol_usuario == "Jefe de TI": opciones.append("🔍 Revisión Jefatura")
-menu = st.sidebar.radio("Navegación", opciones)
+df2 = pd.DataFrame(
+     np.random.randn(200, 3),
+     columns=['a', 'b', 'c'])
+c = alt.Chart(df2).mark_circle().encode(
+     x='a', y='b', size='c', color='c', tooltip=['a', 'b', 'c'])
+st.write(c)
 
-if menu == "🏠 Dashboard":
-    st.markdown('<div class="main-title">Estado General</div>', unsafe_allow_html=True)
-    df_mostrar = st.session_state.tickets_db.copy()
-    for tid, datos in st.session_state.sustentos_enviados.items():
-        df_mostrar.loc[df_mostrar['id'] == tid, 'estado_auditoria'] = datos['estado']
-    st.dataframe(df_mostrar, use_container_width=True)
 
-elif menu == "📤 Cargar Sustentos":
-    st.markdown('<div class="main-title">Carga de Evidencias (Analista)</div>', unsafe_allow_html=True)
-    ticket_id = st.selectbox("Seleccione el ticket:", st.session_state.tickets_db['id'].tolist())
-    info = st.session_state.tickets_db[st.session_state.tickets_db['id'] == ticket_id].iloc[0]
-    
-    clase_badge = info['tipo_cambio'].lower()
-    st.markdown(f"""
-    <div class="section-card">
-        <h4>{info['id']}: {info['titulo']}</h4>
-        <p><b>Ticket:</b> {info['tipo_ticket']} | <b>Cambio:</b> <span class="badge-{clase_badge}">{info['tipo_cambio']}</span></p>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    docs_req = obtener_documentos_requeridos(info['tipo_cambio'])
-    st.info(f"📁 **Directorio Raíz Asociado:** [Ver en Google Drive]({URL_CARPETA_RAIZ})")
-    st.write(f"Se requieren **{len(docs_req)} documentos** para un cambio {info['tipo_cambio']}.")
-    
-    archivos_cargados = {}
-    warnings_detectados = {}
-    
-    with st.form("carga_docs"):
-        for cod_doc in docs_req:
-            col1, col2 = st.columns([1.5, 2.5])
-            with col1:
-                archivo = st.file_uploader(f"{cod_doc}", key=cod_doc)
-                if archivo: archivos_cargados[cod_doc] = f"{ticket_id}_{cod_doc}_{archivo.name}"
-            with col2:
-                if archivo:
-                    status, msg = procesar_archivo_complejo(archivo, UNIVERSO_DOCUMENTOS[cod_doc]['validacion'])
-                    warnings_detectados[cod_doc] = {"status": status, "msg": msg}
-                    if status == "Éxito": st.success(msg)
-                    elif status == "Warning": st.warning(msg)
-                    else: st.info(msg)
-            st.markdown("---")
-            
-        if st.form_submit_button("Enviar a Jefatura"):
-            if len(archivos_cargados) < len(docs_req):
-                st.error("Faltan documentos por adjuntar.")
-            else:
-                st.session_state.sustentos_enviados[ticket_id] = {
-                    "archivos": archivos_cargados, "warnings": warnings_detectados, "estado": "En Revisión", "analista": correo_usuario
-                }
-                # Simular API de Drive y Correo
-                simular_envio_correo("jefe@empresa.com", f"Nuevo sustento a revisar: {ticket_id}", "Favor revisar la plataforma.")
-                st.success("Archivos preparados. Carpeta generada en Drive y notificación enviada al Jefe.")
 
-elif menu == "🔍 Revisión Jefatura":
-    st.markdown('<div class="main-title">Aprobación (Jefe de TI)</div>', unsafe_allow_html=True)
-    pendientes = [t for t, d in st.session_state.sustentos_enviados.items() if d['estado'] == "En Revisión"]
-    
-    if not pendientes:
-        st.info("No hay tickets pendientes.")
-    else:
-        tid = st.selectbox("Ticket a revisar:", pendientes)
-        datos = st.session_state.sustentos_enviados[tid]
-        
-        st.write(f"**Analista:** {datos['analista']}")
-        for cod, warn in datos['warnings'].items():
-            if warn['status'] == "Warning":
-                st.error(f"🚨 Alerta en {cod}: {warn['msg']}")
-            elif warn['status'] == "Éxito":
-                st.success(f"✅ {cod}: Validación automática OK.")
-                
-        col1, col2 = st.columns(2)
-        if col1.button("✅ Aprobar Ticket", use_container_width=True):
-            st.session_state.sustentos_enviados[tid]['estado'] = "Aprobado"
-            simular_envio_correo(datos['analista'], f"Sustento APROBADO: {tid}", "El jefe ha dado conformidad.")
-            st.experimental_rerun()
-        if col2.button("❌ Rechazar Ticket", use_container_width=True):
-            st.session_state.sustentos_enviados[tid]['estado'] = "Rechazado"
-            simular_envio_correo(datos['analista'], f"Sustento RECHAZADO: {tid}", "Requiere correcciones.")
-            st.experimental_rerun()
+###-------------------------------------------------------
+import streamlit as st
+from datetime import time, datetime
+
+st.header('st.slider')
+
+# Ejemplo 1
+
+st.subheader('Slider')
+
+age = st.slider('How old are you?', 0, 130, 25)
+st.write("I'm ", age, 'years old')
+
+# Ejemplo 2
+
+st.subheader('Range slider')
+
+values = st.slider(
+     'Select a range of values',
+     0.0, 100.0, (25.0, 75.0))
+st.write('Values:', values)
+
+# Ejemplo 3
+
+st.subheader('Range time slider')
+
+appointment = st.slider(
+     "Schedule your appointment:",
+     value=(time(11, 30), time(12, 45)))
+st.write("You're scheduled for:", appointment)
+
+# Ejemplo 4
+
+st.subheader('Datetime slider')
+
+start_time = st.slider(
+     "When do you start?",
+     value=datetime(2020, 1, 1, 9, 30),
+     format="MM/DD/YY - hh:mm")
+st.write("Start time:", start_time)
+###----------------------------------|  
+import streamlit as st
+import pandas as pd
+import numpy as np
+
+st.header('Line chart')
+
+chart_data = pd.DataFrame(
+     np.random.randn(20, 3),
+     columns=['a', 'b', 'c'])
+
+st.line_chart(chart_data)
+###_---------------------------------------------
+import streamlit as st
+
+st.header('st.selectbox')
+
+option = st.selectbox(
+     'What is your favorite color?',
+     ('Blue', 'Red', 'Green'))
+
+st.write('Your favorite color is ', option)
+###_---------------------------------------------
+import streamlit as st
+
+st.header('st.multiselect')
+
+options = st.multiselect(
+     'What are your favorite colors',
+     ['Green', 'Yellow', 'Red', 'Blue'],
+     ['Yellow', 'Red'])
+
+st.write('You selected:', options)
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.header('st.checkbox')
+
+st.write ('What would you like to order?')
+
+icecream = st.checkbox('Ice cream')
+coffee = st.checkbox('Coffee')
+cola = st.checkbox('Cola')
+
+if icecream:
+     st.write("Great! Here's some more 🍦")
+
+if coffee: 
+     st.write("Okay, here's some coffee ☕")
+
+if cola:
+     st.write("Here you go 🥤")
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.header('st.latex')
+
+st.latex(r'''
+     a + ar + a r^2 + a r^3 + \cdots + a r^{n-1} =
+     \sum_{k=0}^{n-1} ar^k =
+     a \left(\frac{1-r^{n}}{1-r}\right)
+     ''')
+
+####-------------------------------------------------------
+
+import streamlit as st
+
+st.title('Customizing the theme of Streamlit apps')
+
+st.write('Contents of the `.streamlit/config.toml` file of this app')
+
+st.code("""
+[theme]
+primaryColor="#F39C12"
+backgroundColor="#2E86C1"
+secondaryBackgroundColor="#AED6F1"
+textColor="#FFFFFF"
+font="monospace"
+""")
+
+# Fix: Differentiate the labels so Streamlit can tell them apart
+number1 = st.sidebar.slider('Select number 1:', 0, 10, 5)
+st.write('Selected number from first slider widget is:', number1)
+
+number2 = st.sidebar.slider('Select number 2:', 0, 10, 5)
+st.write('Selected number from second slider widget is:', number2)
+
+number3 = st.sidebar.slider('Select number 3:', 0, 10, 5)
+st.write('Selected number from third slider widget is:', number3)
+
+###-------------------------------------------------------
+
+
+st.title('st.secrets')
+
+st.write(st.secrets['message'])
+
+###-------------------------------------------------------
+
+import streamlit as st
+import pandas as pd
+
+st.title('st.file_uploader')
+
+st.subheader('Input CSV')
+uploaded_file = st.file_uploader("Choose a file")
+
+if uploaded_file is not None:
+  df = pd.read_csv(uploaded_file)
+  st.subheader('DataFrame')
+  st.write(df)
+  st.subheader('Descriptive Statistics')
+  st.write(df.describe())
+else:
+  st.info('☝️ Upload a CSV file')
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.set_page_config(layout="wide")
+
+st.title('How to layout your Streamlit app')
+
+with st.expander('About this app'):
+  st.write('This app shows the various ways on how you can layout your Streamlit app.')
+  st.image('https://streamlit.io/images/brand/streamlit-logo-secondary-colormark-darktext.png', width=250)
+
+st.sidebar.header('Input')
+user_name = st.sidebar.text_input('What is your name?')
+user_emoji = st.sidebar.selectbox('Choose an emoji', ['', '😄', '😆', '😊', '😍', '😴', '😕', '😱'])
+user_food = st.sidebar.selectbox('What is your favorite food?', ['', 'Tom Yum Kung', 'Burrito', 'Lasagna', 'Hamburger', 'Pizza'])
+
+st.header('Output')
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+  if user_name != '':
+    st.write(f'👋 Hello {user_name}!')
+  else:
+    st.write('👈  Please enter your **name**!')
+
+with col2:
+  if user_emoji != '':
+    st.write(f'{user_emoji} is your favorite **emoji**!')
+  else:
+    st.write('👈 Please choose an **emoji**!')
+
+with col3:
+  if user_food != '':
+    st.write(f'🍴 **{user_food}** is your favorite **food**!')
+  else:
+    st.write('👈 Please choose your favorite **food**!')
+
+######-------------------------------------------------------
+
+import streamlit as st
+import time
+
+st.title('st.progress')
+
+with st.expander('About this app'):
+     st.write('You can now display the progress of your calculations in a Streamlit app with the `st.progress` command.')
+
+my_bar = st.progress(0)
+
+for percent_complete in range(100):
+     time.sleep(0.05)
+     my_bar.progress(percent_complete + 1)
+
+st.balloons()
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.title('st.form')
+
+# Full example of using the with notation
+st.header('1. Example of using `with` notation')
+st.subheader('Coffee machine')
+
+with st.form('my_form'):
+    st.write('**Order your coffee**')
+
+    # Input widgets
+    coffee_bean_val = st.selectbox('Coffee bean', ['Arabica', 'Robusta'])
+    coffee_roast_val = st.selectbox('Coffee roast', ['Light', 'Medium', 'Dark'])
+    brewing_val = st.selectbox('Brewing method', ['Aeropress', 'Drip', 'French press', 'Moka pot', 'Siphon'])
+    serving_type_val = st.selectbox('Serving format', ['Hot', 'Iced', 'Frappe'])
+    milk_val = st.select_slider('Milk intensity', ['None', 'Low', 'Medium', 'High'])
+    owncup_val = st.checkbox('Bring own cup')
+
+    # Every form must have a submit button
+    submitted = st.form_submit_button('Submit')
+
+if submitted:
+    st.markdown(f'''
+        ☕ You have ordered:
+        - Coffee bean: `{coffee_bean_val}`
+        - Coffee roast: `{coffee_roast_val}`
+        - Brewing: `{brewing_val}`
+        - Serving type: `{serving_type_val}`
+        - Milk: `{milk_val}`
+        - Bring own cup: `{owncup_val}`
+        ''')
+else:
+    st.write('☝️ Place your order!')
+
+
+# Short example of using an object notation
+st.header('2. Example of object notation')
+
+form = st.form('my_form_2')
+selected_val = form.slider('Select a value')
+form.form_submit_button('Submit')
+
+st.write('Selected value: ', selected_val)
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.title('Manejo de Query Params en Streamlit')
+
+with st.expander('Sobre esta app'):
+    st.write("`st.query_params` permite recuperar parámetros directamente desde la URL del navegador del usuario.")
+
+# 1. Instrucciones
+st.header('1. Instrucciones')
+st.markdown('''
+En la barra de direcciones de tu navegador, añade lo siguiente al final de la URL:
+`?firstname=Jack&surname=Beanstalk`
+
+Debería quedar algo así: `http://localhost:8501/?firstname=Jack&surname=Beanstalk`
+''')
+
+# 2. Contenido de st.query_params
+st.header('2. Contenido de st.query_params')
+# Ahora actúa como un diccionario normal, puedes imprimirlo directamente
+st.write(st.query_params)
+
+# 3. Recuperar y mostrar la información de la URL
+st.header('3. Recuperar y mostrar información')
+
+# Usamos .get() para evitar que la app se rompa si la URL está vacía al principio
+firstname = st.query_params.get('firstname', 'Invitado')
+surname = st.query_params.get('surname', '')
+
+st.write(f'Hello **{firstname} {surname}**, how are you?')
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.title('st.session_state')
+
+def lbs_to_kg():
+  st.session_state.kg = st.session_state.lbs/2.2046
+def kg_to_lbs():
+  st.session_state.lbs = st.session_state.kg*2.2046
+
+st.header('Input')
+col1, spacer, col2 = st.columns([2,1,2])
+with col1:
+  pounds = st.number_input("Pounds:", key = "lbs", on_change = lbs_to_kg)
+with col2:
+  kilogram = st.number_input("Kilograms:", key = "kg", on_change = kg_to_lbs)
+
+st.header('Output')
+st.write("st.session_state object:", st.session_state)
+
+###-------------------------------------------------------
+
+# import streamlit as st
+# import requests
+
+# st.title('🏀 Bored API app')
+
+# st.sidebar.header('Input')
+# selected_type = st.sidebar.selectbox('Select an activity type', ["education", "recreational", "social", "diy", "charity", "cooking", "relaxation", "music", "busywork"])
+
+# suggested_activity_url = f'http://www.boredapi.com/api/activity?type={selected_type}'
+# json_data = requests.get(suggested_activity_url)
+# suggested_activity = json_data.json()
+
+# c1, c2 = st.columns(2)
+# with c1:
+#   with st.expander('About this app'):
+#     st.write('Are you bored? The **Bored API app** provides suggestions on activities that you can do when you are bored. This app is powered by the Bored API.')
+# with c2:
+#   with st.expander('JSON data'):
+#     st.write(suggested_activity)
+
+# st.header('Suggested activity')
+# st.info(suggested_activity['activity'])
+
+# col1, col2, col3 = st.columns(3)
+# with col1:
+#   st.metric(label='Number of Participants', value=suggested_activity['participants'], delta='')
+# with col2:
+#   st.metric(label='Type of Activity', value=suggested_activity['type'].capitalize(), delta='')
+# with col3:
+#   st.metric(label='Price', value=suggested_activity['price'], delta='')
+
+###-------------------------------------------------------
+
+import streamlit as st
+
+st.title('🖼️ yt-img-app')
+st.header('YouTube Thumbnail Image Extractor App')
+
+with st.expander('About this app'):
+  st.write('This app retrieves the thumbnail image from a YouTube video.')
+
+# Image settings
+st.sidebar.header('Settings')
+img_dict = {'Max': 'maxresdefault', 'High': 'hqdefault', 'Medium': 'mqdefault', 'Standard': 'sddefault'}
+selected_img_quality = st.sidebar.selectbox('Select image quality', ['Max', 'High', 'Medium', 'Standard'])
+img_quality = img_dict[selected_img_quality]
+
+yt_url = st.text_input('Paste YouTube URL', 'https://youtu.be/JwSS70SZdyM')
+
+def get_ytid(input_url):
+  if 'youtu.be' in input_url:
+    ytid = input_url.split('/')[-1]
+  if 'youtube.com' in input_url:
+    ytid = input_url.split('=')[-1]
+  return ytid
+
+# Display YouTube thumbnail image
+if yt_url != '':
+  ytid = get_ytid(yt_url) # yt or yt_url
+
+  yt_img = f'http://img.youtube.com/vi/{ytid}/{img_quality}.jpg'
+  st.image(yt_img)
+  st.write('YouTube video thumbnail image URL: ', yt_img)
+else:
+  st.write('☝️ Enter URL to continue ...')
